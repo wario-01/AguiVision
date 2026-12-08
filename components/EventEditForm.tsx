@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { resizeImage } from "@/lib/resizeImage";
+import HomeAwayPicker from "@/components/HomeAwayPicker";
 
 const TYPES = [
   { value: "game", label: "Partido" },
@@ -23,6 +24,7 @@ type Initial = {
   notes: string | null;
   cancelled?: boolean | null;
   cancel_reason?: string | null;
+  home_away?: string | null;
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -45,6 +47,9 @@ export default function EventEditForm({ teamSlug, initial }: { teamSlug: string;
   const [cancelled, setCancelled] = useState(!!initial.cancelled);
   const [cancelReason, setCancelReason] = useState(initial.cancel_reason ?? "");
   const [logo, setLogo] = useState<File | null>(null);
+  const [homeAway, setHomeAway] = useState<"home" | "away" | "">(
+    initial.home_away === "home" || initial.home_away === "away" ? initial.home_away : ""
+  );
   const [notify, setNotify] = useState(false);
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -76,6 +81,7 @@ export default function EventEditForm({ teamSlug, initial }: { teamSlug: string;
       formData.append("notes", notes);
       if (type === "tournament" && endDate) formData.append("endAt", new Date(`${endDate}T12:00`).toISOString());
       if (logo) formData.append("opponentLogo", logo);
+      formData.append("homeAway", type === "game" ? homeAway : "");
       formData.append("cancelled", cancelled ? "1" : "0");
       if (cancelled) formData.append("cancelReason", cancelReason);
       if (notify) formData.append("notify", "1");
@@ -128,6 +134,9 @@ export default function EventEditForm({ teamSlug, initial }: { teamSlug: string;
             {logo ? logo.name : "Elegir imagen nueva"}
             <input type="file" accept="image/*" className="hidden" onChange={handleLogoChange} />
           </label>
+          <div className="mb-4">
+            <HomeAwayPicker value={homeAway} onChange={setHomeAway} />
+          </div>
         </>
       ) : (
         <div className="mb-3">

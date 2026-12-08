@@ -5,11 +5,13 @@ import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/resend";
 import { checkImage } from "@/lib/imageUpload";
 import { escapeHtml } from "@/lib/escapeHtml";
+import { asHomeAway } from "@/lib/homeAway";
 
 // POST /api/events — crear
 // form-data: teamSlug, type, title?, opponent?, league?, location?, startAt,
 //            endAt?, notes?, opponentLogo? (archivo, opcional),
 //            parentEventId? (este evento es un juego dentro de un torneo),
+//            homeAway? ("home" = local, "away" = visitante; solo partidos),
 //            repeatDates? (JSON: lista de fechas ISO — crea un evento por cada una,
 //            todos con la misma serie; para entrenamientos que se repiten)
 export async function POST(req: Request) {
@@ -126,6 +128,9 @@ export async function POST(req: Request) {
     seriesId = startList.length > 1 ? randomUUID() : null;
   }
 
+  // Local / visitante: solo aplica a partidos. Si no se eligió, no se manda la columna.
+  const homeAway = typeRaw === "game" ? asHomeAway(formData.get("homeAway")) : null;
+
   // insert respeta RLS: solo entrenadores/asistentes de este equipo pueden crear
   const rows = startList.map((start) => ({
     team_id: team.id,
@@ -140,16 +145,19 @@ export async function POST(req: Request) {
     notes: txt("notes", 1000),
     ...(parentEventId ? { parent_event_id: parentEventId } : {}),
     ...(seriesId ? { series_id: seriesId } : {}),
+    ...(homeAway ? { home_away: homeAway } : {}),
   }));
   const { data: inserted, error } = await supabase.from("events").insert(rows).select("id");
   const event = inserted?.[0];
 
   if (error || !event) {
-    const missingColumn = /parent_event_id|series_id/.test(error?.message ?? "");
+    const missingColumn = /parent_event_id|series_id|home_away/.test(error?.message ?? "");
     return NextResponse.json(
       {
         error: missingColumn
-          ? "Falta correr el SQL nuevo del calendario en Supabase (calendario-torneos-repeticion.sql)."
+          ? /home_away/.test(error?.message ?? "")
+            ? "Falta correr el SQL de local/visitante en Supabase (calendario-local-visita.sql)."
+            : "Falta correr el SQL nuevo del calendario en Supabase (calendario-torneos-repeticion.sql)."
           : "No tenés permiso para agregar eventos a este equipo",
       },
       { status: missingColumn ? 500 : 403 }
@@ -312,6 +320,10 @@ export async function PATCH(req: Request) {
     cancelledNow || wasCancelled
       ? { cancelled: cancelledNow, cancel_reason: cancelledNow ? txt("cancelReason", 300) : null }
       : {};
+  // Local / visitante: solo partidos. Se toca la columna si ya existe en la tabla
+  // o si se eligió algo (así editar sigue funcionando antes de correr el SQL).
+  const haNow = typeRaw === "game" ? asHomeAway(formData.get("homeAway")) : null;
+  const haFields = "home_away" in (event as any) || haNow ? { home_away: haNow } : {};
   const { data: updated, error } = await supabase
     .from("events")
     .update({
@@ -325,9 +337,16 @@ export async function PATCH(req: Request) {
       end_at: typeof endRaw === "string" && endRaw && !isNaN(Date.parse(endRaw)) ? endRaw : null,
       notes: txt("notes", 1000),
       ...cancelFields,
+      ...haFields,
     })
     .eq("id", event.id)
     .select("id");
+  if (error && /home_away/.test(error.message ?? "")) {
+    return NextResponse.json(
+      { error: "Falta correr el SQL de local/visitante en Supabase (calendario-local-visita.sql)." },
+      { status: 500 }
+    );
+  }
   if (error && /cancel/.test(error.message ?? "")) {
     return NextResponse.json(
       { error: "Falta correr el SQL de eventos cancelados en Supabase (calendario-cancelado.sql)." },

@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import EventDeleteButton from "@/components/EventDeleteButton";
 import { resizeImage } from "@/lib/resizeImage";
+import HomeAwayPicker from "@/components/HomeAwayPicker";
+import HomeAwayBadge from "@/components/HomeAwayBadge";
 
-type Game = { id: string; opponent: string | null; location: string | null; label: string; logoUrl?: string | null };
+type Game = { id: string; opponent: string | null; location: string | null; label: string; logoUrl?: string | null; homeAway?: string | null };
 
 // Juegos de un torneo: ver los que hay, quitar y agregar nuevos (rival, día y hora).
 export default function TournamentGames({
@@ -29,6 +31,7 @@ export default function TournamentGames({
   const [time, setTime] = useState("");
   const [gameLocation, setGameLocation] = useState("");
   const [logo, setLogo] = useState<File | null>(null);
+  const [homeAway, setHomeAway] = useState<"home" | "away" | "">("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -52,6 +55,7 @@ export default function TournamentGames({
       if (loc) f.append("location", loc);
       f.append("startAt", new Date(`${date}T${time}`).toISOString());
       if (logo) f.append("opponentLogo", logo);
+      if (homeAway) f.append("homeAway", homeAway);
       const res = await fetch("/api/events", { method: "POST", body: f });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "No se pudo agregar el juego");
@@ -59,6 +63,7 @@ export default function TournamentGames({
       setTime("");
       setGameLocation("");
       setLogo(null);
+      setHomeAway("");
       router.refresh();
     } catch (err: any) {
       setMessage(err.message ?? "Ocurrió un error");
@@ -87,7 +92,7 @@ export default function TournamentGames({
                 )}
               </div>
               <div className="flex-grow min-w-0">
-                <div className="text-sm font-bold truncate">vs {g.opponent ?? "?"}</div>
+                <div className="text-sm font-bold truncate">vs {g.opponent ?? "?"} <HomeAwayBadge value={g.homeAway} className="ml-1" /></div>
                 <div className="text-xs text-muted truncate">
                   {g.label}
                   {g.location ? ` · ${g.location}` : ""}
@@ -125,6 +130,9 @@ export default function TournamentGames({
           placeholder="Cancha (opcional; si lo dejas vacío usa el lugar del torneo)"
           className={`${input} !bg-panel text-xs mb-2`}
         />
+        <div className="mb-2">
+          <HomeAwayPicker small value={homeAway} onChange={setHomeAway} />
+        </div>
         <label className="inline-block bg-panel border border-border rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer mb-3">
           {logo ? logo.name : "Logo del rival (opcional)"}
           <input

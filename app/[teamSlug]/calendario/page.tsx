@@ -6,6 +6,7 @@ import EventDeleteButton from "@/components/EventDeleteButton";
 import { getTeamBySlug, getEvents, getMyTeams, getTournamentGames } from "@/lib/data";
 import { getEventsWithAttendance } from "@/lib/data-asistencia";
 import { clubParts, clubTime } from "@/lib/tz";
+import HomeAwayBadge from "@/components/HomeAwayBadge";
 
 const MESES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -193,6 +194,7 @@ export default async function CalendarioPage({
                                     <Link href={`/${team.slug}/calendario/evento/${g.id}`} className="flex-grow min-w-0 text-sm font-bold truncate">
                                       {g.cancelled && <span className="text-[10px] font-extrabold text-red mr-1.5">CANCELADO</span>}
                                       <span className={g.cancelled ? "line-through" : ""}>vs {g.opponent ?? "?"}</span>
+                                      <HomeAwayBadge value={g.home_away} className="ml-1.5" />
                                       {g.location && g.location !== ev.location ? (
                                         <span className="text-xs text-muted font-semibold"> · {g.location}</span>
                                       ) : null}
@@ -244,6 +246,7 @@ export default async function CalendarioPage({
                           <span className={ev.cancelled ? "line-through" : ""}>
                             {ev.type === "game" ? `vs ${ev.opponent ?? "?"}` : ev.title || TYPE_LABELS[ev.type]}
                           </span>
+                          {ev.type === "game" && <HomeAwayBadge value={ev.home_away} className="ml-1.5" />}
                         </div>
                         <div className="text-xs text-muted truncate">
                           {clubTime(ev.start_at)}

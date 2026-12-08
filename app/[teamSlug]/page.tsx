@@ -5,6 +5,8 @@ import Link from "next/link";
 import { getMeasurements } from "@/lib/data-crecimiento";
 import { clubParts, clubTime, clubDateLabel } from "@/lib/tz";
 import { teamAccent } from "@/lib/team-accent";
+import { matchupTitle } from "@/lib/homeAway";
+import HomeAwayBadge from "@/components/HomeAwayBadge";
 import { getTeamBySlug, getMatches, getHighlights, getCurrentUser, getUpcomingEvents } from "@/lib/data";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -123,8 +125,9 @@ export default async function TeamHome({ params }: { params: { teamSlug: string 
               </div>
               <div className="min-w-0 flex-grow border-l border-border pl-4">
                 <div className="text-base font-bold truncate">
-                  {next.type === "game" ? `${team.name} vs ${next.opponent ?? ""}` : next.title || TYPE_LABELS[next.type] || "Evento"}
+                  {next.type === "game" ? matchupTitle(team.name, next.opponent, next.home_away) : next.title || TYPE_LABELS[next.type] || "Evento"}
                 </div>
+                {next.type === "game" && <HomeAwayBadge value={next.home_away} className="mt-1" />}
                 {next.location && <div className="text-xs text-muted mt-1 truncate">{next.location}</div>}
                 {next.league && <div className="text-[11px] text-muted mt-0.5 truncate">{next.league}</div>}
               </div>
@@ -180,12 +183,13 @@ export default async function TeamHome({ params }: { params: { teamSlug: string 
                     {g.cancelled && (
                       <div className="px-5 pt-3 text-[11px] font-extrabold text-red tracking-widest">CANCELADO</div>
                     )}
-                    {g.league && (
-                      <div className="px-5 pt-3 text-[11px] font-bold text-muted uppercase tracking-wide">
-                        {g.league}
+                    {(g.league || g.home_away) && (
+                      <div className="px-5 pt-3 text-[11px] font-bold text-muted uppercase tracking-wide flex items-center gap-2">
+                        <span className="truncate">{g.league}</span>
+                        <HomeAwayBadge value={g.home_away} className="ml-auto shrink-0" />
                       </div>
                     )}
-                    <div className="flex items-center gap-4 px-5 py-4">
+                    <div className={`flex items-center gap-4 px-5 py-4 ${g.home_away === "away" ? "flex-row-reverse" : ""}`}>
                       <div className="w-12 h-12 rounded-full bg-panel2 border border-borderMuted flex items-center justify-center overflow-hidden shrink-0">
                         <img src="/logo.png" alt={team.name} className="w-full h-full object-contain" />
                       </div>
@@ -207,9 +211,9 @@ export default async function TeamHome({ params }: { params: { teamSlug: string 
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center justify-between px-5 pb-4 -mt-2">
-                      <span className="text-sm font-bold">{team.name}</span>
-                      <span className="text-sm font-bold text-right">{g.opponent}</span>
+                    <div className={`flex items-center justify-between px-5 pb-4 -mt-2 ${g.home_away === "away" ? "flex-row-reverse" : ""}`}>
+                      <span className={`text-sm font-bold ${g.home_away === "away" ? "text-right" : ""}`}>{team.name}</span>
+                      <span className={`text-sm font-bold ${g.home_away === "away" ? "" : "text-right"}`}>{g.opponent}</span>
                     </div>
                     {g.location && (
                       <div className="px-5 pb-3 text-xs text-muted border-t border-border pt-3">{g.location}</div>

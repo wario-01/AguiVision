@@ -13,7 +13,7 @@ import { isR2Configured, r2ViewUrl } from "@/lib/r2";
 //               enlaces temporales de 1 h, solo de esas fotos
 //
 // Solo devuelve campos que ya son públicos o no identifican a nadie:
-// categoría, rival, liga, cancha, hora y el link a /en-vivo/<id> (que ya es
+// categoría, rival, liga, cancha, hora, local/visitante y el link a /en-vivo/<id> (que ya es
 // una página pública). NUNCA devuelve notas, entrenamientos, jugadores,
 // highlights, estadísticas individuales ni datos de familias.
 //
@@ -53,7 +53,9 @@ export async function GET(req: Request) {
       .limit(6),
     admin
       .from("events")
-      .select("id, type, title, opponent, opponent_logo_url, league, location, start_at, end_at, cancelled, parent_event_id, teams!inner(age_category, active)")
+      // "*" para que funcione exista o no cada columna nueva (cancelled, home_away...);
+      // abajo solo se devuelven los campos públicos.
+      .select("*, teams!inner(age_category, active)")
       .in("type", ["game", "tournament"])
       .eq("teams.active", true)
       .gte("start_at", from)
@@ -122,6 +124,7 @@ export async function GET(req: Request) {
         venue: parent?.location && parent.location !== e.location ? parent.location : null, // dirección del torneo
         start_at: e.start_at,
         end_at: e.end_at,
+        home_away: e.home_away ?? null,                   // "home" = local, "away" = visitante
       };
     });
 
@@ -131,7 +134,7 @@ export async function GET(req: Request) {
   const yearStart = new Date(Date.UTC(year, 0, 1)).toISOString();
   const { data: resRows } = await admin
     .from("game_results")
-    .select("goals_for, goals_against, events!inner(id, type, title, opponent, opponent_logo_url, league, start_at, teams!inner(age_category, active))")
+    .select("goals_for, goals_against, events!inner(*, teams!inner(age_category, active))")
     .gte("events.start_at", yearStart)
     .eq("events.teams.active", true);
 
@@ -145,6 +148,7 @@ export async function GET(req: Request) {
       title: r.events.title,
       league: r.events.league,
       start_at: r.events.start_at,
+      home_away: r.events.home_away ?? null,
       goals_for: r.goals_for as number,
       goals_against: r.goals_against as number,
       outcome: r.goals_for > r.goals_against ? "W" : r.goals_for < r.goals_against ? "L" : "D",

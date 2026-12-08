@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { resizeImage } from "@/lib/resizeImage";
+import HomeAwayPicker from "@/components/HomeAwayPicker";
 
 const TYPES = [
   { value: "game", label: "Partido" },
@@ -11,7 +12,7 @@ const TYPES = [
   { value: "other", label: "Otro" },
 ];
 
-type GameRow = { opponent: string; date: string; time: string; location: string; logo: File | null };
+type GameRow = { opponent: string; date: string; time: string; location: string; logo: File | null; homeAway: "home" | "away" | "" };
 
 const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
@@ -50,6 +51,7 @@ export default function EventForm({
   const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
   const [logo, setLogo] = useState<File | null>(null);
+  const [homeAway, setHomeAway] = useState<"home" | "away" | "">("");
   const [selectedTeams, setSelectedTeams] = useState<string[]>([teamSlug]);
   // Torneo: fecha de fin y lista de juegos (rival, día, hora).
   const [endDate, setEndDate] = useState("");
@@ -84,7 +86,7 @@ export default function EventForm({
     setGames((prev) => prev.map((g, idx) => (idx === i ? { ...g, ...patch } : g)));
   }
   function addGame() {
-    setGames((prev) => [...prev, { opponent: "", date: prev[prev.length - 1]?.date || date, time: "", location: "", logo: null }]);
+    setGames((prev) => [...prev, { opponent: "", date: prev[prev.length - 1]?.date || date, time: "", location: "", logo: null, homeAway: "" }]);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -157,6 +159,7 @@ export default function EventForm({
         }
         if (notes) formData.append("notes", notes);
         if (logo) formData.append("opponentLogo", logo);
+        if (type === "game" && homeAway) formData.append("homeAway", homeAway);
 
         const res = await fetch("/api/events", { method: "POST", body: formData });
         const data = await res.json();
@@ -175,6 +178,7 @@ export default function EventForm({
             if (loc) gf.append("location", loc);
             gf.append("startAt", new Date(`${g.date}T${g.time}`).toISOString());
             if (g.logo) gf.append("opponentLogo", g.logo);
+            if (g.homeAway) gf.append("homeAway", g.homeAway);
             const gr = await fetch("/api/events", { method: "POST", body: gf });
             const gd = await gr.json().catch(() => ({}));
             if (!gr.ok) {
@@ -194,6 +198,7 @@ export default function EventForm({
       setTime("");
       setNotes("");
       setLogo(null);
+      setHomeAway("");
       setEndDate("");
       setGames([]);
       setRepeat(false);
@@ -278,6 +283,9 @@ export default function EventForm({
             {logo ? logo.name : "Elegir imagen"}
             <input type="file" accept="image/*" className="hidden" onChange={handleLogoChange} />
           </label>
+          <div className="mb-4">
+            <HomeAwayPicker value={homeAway} onChange={setHomeAway} />
+          </div>
         </>
       ) : (
         <div className="mb-3">
@@ -461,6 +469,9 @@ export default function EventForm({
                   placeholder="Cancha (opcional; si lo dejas vacío usa el lugar del torneo)"
                   className="w-full box-border bg-panel border border-border rounded-lg px-3 py-2 text-xs font-semibold"
                 />
+                <div className="mt-2">
+                  <HomeAwayPicker small value={g.homeAway} onChange={(v) => setGame(i, { homeAway: v })} />
+                </div>
                 <label className="inline-block bg-panel border border-border rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer mt-2">
                   {g.logo ? g.logo.name : "Logo del rival (opcional)"}
                   <input

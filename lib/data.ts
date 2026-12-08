@@ -542,6 +542,7 @@ export type CalendarEvent = {
   series_id?: string | null; // eventos creados juntos con "Se repite"
   cancelled?: boolean | null; // el evento se canceló (queda en el calendario como registro)
   cancel_reason?: string | null;
+  home_away?: "home" | "away" | null; // jugamos de local o de visitante
 };
 
 // Los juegos que pertenecen a cada torneo (por id del torneo). Si todavía no se

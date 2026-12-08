@@ -27,6 +27,7 @@ export default async function EditarEventoPage({ params }: { params: { teamSlug:
             id: g.id,
             opponent: g.opponent,
             logoUrl: g.opponent_logo_url,
+            homeAway: (g as any).home_away ?? null,
             location: g.location && g.location !== event.location ? g.location : null,
             label: `${DIAS[p.dow]} ${p.day} ${MESES[p.month]} · ${clubTime(g.start_at)}`,
           };
@@ -58,6 +59,7 @@ export default async function EditarEventoPage({ params }: { params: { teamSlug:
             notes: event.notes,
             cancelled: event.cancelled,
             cancel_reason: event.cancel_reason,
+            home_away: event.home_away ?? null,
           }}
         />
         {event.type === "tournament" && (

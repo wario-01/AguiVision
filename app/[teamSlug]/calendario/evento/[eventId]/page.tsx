@@ -10,6 +10,8 @@ import { getTeamBySlug, getTournamentGames } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { getEventsWithAttendance } from "@/lib/data-asistencia";
 import { clubParts, clubTime } from "@/lib/tz";
+import { matchupTitle } from "@/lib/homeAway";
+import HomeAwayBadge from "@/components/HomeAwayBadge";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -38,7 +40,7 @@ export default async function EventoDetallePage({ params }: { params: { teamSlug
   const done = canEdit ? await getEventsWithAttendance([event.id]) : new Set<string>();
 
   const title =
-    event.type === "game" ? `${team.name} vs ${event.opponent ?? "?"}` : event.title || TYPE_LABELS[event.type] || "Evento";
+    event.type === "game" ? matchupTitle(team.name, event.opponent, event.home_away) : event.title || TYPE_LABELS[event.type] || "Evento";
   const sp = clubParts(event.start_at);
   const ep = event.end_at ? clubParts(event.end_at) : null;
   const multiDay = isTournament && ep && ep.ymd !== sp.ymd;
@@ -76,7 +78,7 @@ export default async function EventoDetallePage({ params }: { params: { teamSlug
         <div className={`font-display text-2xl font-bold mb-5 ${cancelled ? "line-through opacity-70" : ""}`}>{title}</div>
 
         {event.type === "game" && (
-          <div className="flex items-center justify-center gap-6 bg-panel border border-border rounded-2xl py-5 mb-5">
+          <div className={`flex items-center justify-center gap-6 bg-panel border border-border rounded-2xl py-5 mb-5 ${event.home_away === "away" ? "flex-row-reverse" : ""}`}>
             <div className="w-16 h-16 rounded-full bg-panel2 border border-borderMuted flex items-center justify-center overflow-hidden">
               <img src="/logo.png" alt={team.name} className="w-full h-full object-contain" />
             </div>
@@ -95,6 +97,7 @@ export default async function EventoDetallePage({ params }: { params: { teamSlug
           {row("Fecha", multiDay ? `${dateLabel(event.start_at)} al ${dateLabel(event.end_at)}` : dateLabel(event.start_at))}
           {!isTournament && row("Hora", clubTime(event.start_at))}
           {event.type === "game" && row("Rival", event.opponent)}
+          {event.type === "game" && row("Jugamos de", event.home_away === "home" ? "Local (casa)" : event.home_away === "away" ? "Visitante" : null)}
           {row("Liga / división", event.league)}
           {row("Lugar", event.location)}
           {row("Notas", event.notes)}
@@ -136,6 +139,7 @@ export default async function EventoDetallePage({ params }: { params: { teamSlug
                     <div className="flex-grow min-w-0 text-sm font-bold truncate">
                       {g.cancelled && <span className="text-[10px] font-extrabold text-red mr-1.5">CANCELADO</span>}
                       <span className={g.cancelled ? "line-through" : ""}>vs {g.opponent ?? "?"}</span>
+                      <HomeAwayBadge value={g.home_away} className="ml-1.5" />
                       {g.location && g.location !== event.location ? (
                         <span className="text-xs text-muted font-semibold"> · {g.location}</span>
                       ) : null}
