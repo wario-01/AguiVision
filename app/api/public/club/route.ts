@@ -89,11 +89,11 @@ export async function GET(req: Request) {
   const active = eventRows.filter((e: any) => !e.cancelled);
   const parentIds = Array.from(new Set(active.map((e: any) => e.parent_event_id).filter(Boolean)));
   const tournIds = active.filter((e: any) => e.type === "tournament").map((e: any) => e.id);
-  const parents = new Map<string, { title: string | null; location: string | null; league: string | null }>();
+  const parents = new Map<string, { title: string | null; location: string | null; league: string | null; logo: string | null }>();
   const withGames = new Set<string>();
   if (parentIds.length) {
-    const { data: ps } = await admin.from("events").select("id, title, location, league").in("id", parentIds);
-    for (const x of ps ?? []) parents.set(x.id, { title: x.title, location: x.location, league: x.league });
+    const { data: ps } = await admin.from("events").select("id, title, location, league, opponent_logo_url").in("id", parentIds);
+    for (const x of ps ?? []) parents.set(x.id, { title: x.title, location: x.location, league: x.league, logo: x.opponent_logo_url ?? null });
   }
   if (tournIds.length) {
     const { data: kids } = await admin
@@ -118,6 +118,7 @@ export async function GET(req: Request) {
         league: e.league || parent?.league || null,
         location: e.location || parent?.location || null, // cancha del juego
         event_name: parent?.title ?? null,                // nombre del torneo
+        event_logo_url: parent?.logo ?? null,             // logo del torneo (para los gráficos de compartir)
         venue: parent?.location && parent.location !== e.location ? parent.location : null, // dirección del torneo
         start_at: e.start_at,
         end_at: e.end_at,

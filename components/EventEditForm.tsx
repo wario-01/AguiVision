@@ -133,6 +133,16 @@ export default function EventEditForm({ teamSlug, initial }: { teamSlug: string;
         <div className="mb-3">
           <label className="block text-xs font-bold text-muted mb-1.5">Título</label>
           <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className={input} />
+          {type === "tournament" && (
+            <div className="mt-3">
+              <label className="block text-xs font-bold text-muted mb-1.5">Logo del torneo (opcional)</label>
+              <label className="inline-block bg-bg border border-border rounded-lg px-4 py-2 text-xs font-bold cursor-pointer">
+                {logo ? logo.name : "Elegir imagen nueva"}
+                <input type="file" accept="image/*" className="hidden" onChange={handleLogoChange} />
+              </label>
+              <p className="text-[11px] text-muted mt-1">Sale en los gráficos para compartir de los juegos de este torneo. Mejor en PNG sin fondo.</p>
+            </div>
+          )}
         </div>
       )}
 
