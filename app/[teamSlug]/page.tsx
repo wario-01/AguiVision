@@ -30,7 +30,7 @@ export default async function TeamHome({ params }: { params: { teamSlug: string 
 
   // Aviso de IMC para la familia: solo si la última medición pide atención.
   let growthAlert: string | null = null;
-  if ((team.role === "parent" || team.role === "player") && team.player_id) {
+  if (team.player_id) {
     const ms = await getMeasurements(team.player_id);
     const last = ms[ms.length - 1];
     if (last?.assessment?.needsAttention) {

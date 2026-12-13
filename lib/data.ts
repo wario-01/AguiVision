@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient, isSupabaseConfigured } from "./supabase/server";
 import { createAdminClient, isAdminConfigured } from "./supabase/admin";
 
@@ -105,7 +106,7 @@ const DEMO_USER: CurrentUser = { id: "demo", email: "demo@aguivision.app", full_
 
 // ---------- Usuario y equipos por rol ----------
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+async function loadCurrentUser(): Promise<CurrentUser | null> {
   if (!isSupabaseConfigured) return DEMO_USER;
   const supabase = await createClient();
   if (!supabase) return null;
@@ -124,10 +125,12 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   };
 }
 
+export const getCurrentUser = cache(loadCurrentUser);
+
 // Equipos donde el usuario actual tiene membresía real (team_members).
 // En modo demo (sin Supabase) devuelve los dos equipos piloto como si
 // fueras entrenador, para poder navegar la app sin configurar nada todavía.
-export async function getMyTeams(): Promise<Team[]> {
+async function loadMyTeams(): Promise<Team[]> {
   if (!isSupabaseConfigured) return SEED_TEAMS.filter((t) => t.role);
 
   const supabase = await createClient();
@@ -142,10 +145,28 @@ export async function getMyTeams(): Promise<Team[]> {
 
   if (error || !data) return [];
 
-  return data
-    .map((row: any) => (row.teams ? { ...row.teams, role: row.role, player_id: row.player_id, photo_access: row.photo_access ?? false } : null))
-    .filter(Boolean) as Team[];
+  // Una persona puede tener VARIAS membresías en el mismo equipo (colaborador y además madre/padre
+  // de un jugador, o un hijo por membresía). Se fusionan en un solo equipo: el rol es el de
+  // mayor permiso, y si tiene un jugador vinculado se conserva en player_id.
+  const RANK: Record<string, number> = { coach: 5, assistant: 4, collaborator: 3, parent: 2, player: 1 };
+  const byTeam = new Map<string, Team>();
+  for (const row of data as any[]) {
+    if (!row.teams) continue;
+    const prev = byTeam.get(row.teams.id);
+    if (!prev) {
+      byTeam.set(row.teams.id, { ...row.teams, role: row.role, player_id: row.player_id ?? null, photo_access: row.photo_access ?? false });
+      continue;
+    }
+    if ((RANK[row.role] ?? 0) > (RANK[prev.role as string] ?? 0)) prev.role = row.role;
+    if (!prev.player_id && row.player_id) prev.player_id = row.player_id;
+    if (row.photo_access) prev.photo_access = true;
+  }
+  return Array.from(byTeam.values());
 }
+
+// Dentro de una misma visita a una pantalla, la consulta se hace UNA sola vez (antes se repetía
+// decenas de veces: cada función de datos y el menú lateral la pedían por separado).
+export const getMyTeams = cache(loadMyTeams);
 
 export async function getTeamBySlug(slug: string): Promise<Team | null> {
   const teams = await getMyTeams();

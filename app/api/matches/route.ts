@@ -40,6 +40,7 @@ export async function DELETE(req: Request) {
     .select("role")
     .eq("team_id", match.team_id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
 
   if (!membership || (membership.role !== "coach" && membership.role !== "assistant")) {
@@ -125,6 +126,7 @@ export async function PATCH(req: Request) {
     .select("role")
     .eq("team_id", match.team_id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!me || (me.role !== "coach" && me.role !== "assistant")) {
     return NextResponse.json({ error: "No tienes permiso para editar este partido" }, { status: 403 });

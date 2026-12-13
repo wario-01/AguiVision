@@ -1,6 +1,6 @@
 # AguiVision — Roadmap
 
-Última actualización: 26 de noviembre de 2026 (último paquete subido: 62; en curso: 63 roadmap y 64 informe PDF).
+Última actualización: 26 de noviembre de 2026 (último paquete subido: 65; en curso: 68, que junta 66 membresías y lentitud, 67 página del informe y el contador de espectadores).
 
 ## Hecho
 - Evaluación del jugador: formativa (todos los equipos) y físico-técnica (U12 y U14), con perfil unificado y PDF. Ver sección "Evaluaciones" abajo para lo de octubre 2026.
@@ -185,6 +185,18 @@ Decidido con Mario (todo en español, explicaciones cortas, primero simular ante
 - Mensaje del entrenador para el jugador: se escribe al final de la evaluación del jugador (Evaluaciones → ciclo → jugador, botón "Guardar mensaje"), uno por jugador y ciclo, y sale al final del PDF con la firma del entrenador. Vacío = no se muestra.
 - SQL: supabase/mensaje-entrenador.sql (tabla player_cycle_messages).
 - Pendiente posible: que las familias también vean el mensaje en "Mi evaluación" cuando se publique el ciclo.
+
+## Fallas de diciembre 2026 (paquete 66)
+- Quien tiene dos membresías en el mismo equipo (por ejemplo colaborador y además madre/padre de un jugador) ya aparece UNA sola vez en el inicio, con el rol de mayor permiso, y puede abrir el perfil, la evaluación y el crecimiento de su hijo. Antes se quedaba con una sola membresía al azar y las pestañas se repetían.
+- Las rutas que revisan permisos (fotos, partidos, eventos, highlights, etc.) ya aceptan varias membresías; antes una persona con dos filas en un equipo recibía "no tienes permiso".
+- Lentitud: la consulta de equipos y de usuario se hace una sola vez por pantalla (antes se repetía decenas de veces).
+- Imprimir en iPhone/iPad: Chrome/Firefox/Edge de iPhone y la app de la pantalla de inicio no pueden imprimir; ahora el botón lo explica en vez de no hacer nada. Pendiente: PDF generado en el servidor para que funcione en cualquier navegador. En el iPad (Safari) el botón "Descargar PDF" no respondía: se agregó la página "Ver informe" (/equipo/jugador/ID/informe), que muestra solo el informe y se imprime con su botón o con Compartir → Imprimir (paquete 67). Pendiente: confirmar la causa real del botón muerto en iPad (¿versión de iPadOS?).
+- Pendiente: la persona del cuerpo técnico que además tiene un hijo no ve aún un acceso a "Mi evaluación" en el menú.
+
+## Contador de personas viendo la transmisión (paquete 68)
+- En la pantalla pública /en-vivo/<id> aparece "N personas viendo ahora" mientras la transmisión está en el aire. Usa Supabase Realtime Presence: no guarda nada ni identifica a nadie; cada pantalla abierta cuenta una vez.
+- El contador también guarda el máximo de personas a la vez por transmisión (columna live_streams.peak_viewers, supabase/pico-espectadores.sql; es aproximado). Consulta por juego: ver el SQL que se dio en el chat (live_streams + live_stream_views + peak_viewers).
+- Límite a vigilar: el plan gratuito de Supabase permite 200 conexiones de Realtime a la vez. Con más espectadores el contador (y no el video) podría dejar de actualizarse.
 
 ## Posibles a futuro (conversación del 14 de nov 2026)
 

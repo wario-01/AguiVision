@@ -60,7 +60,7 @@ function NivelBar({ nivel }: { nivel: string }) {
 export default async function MiEvaluacionPage({ params }: { params: { teamSlug: string } }) {
   const team = await getTeamBySlug(params.teamSlug);
   if (!team) notFound();
-  if ((team.role !== "parent" && team.role !== "player") || !team.player_id) notFound();
+  if (!team.player_id) notFound();
 
   // Todos los hijos vinculados a esta cuenta en este equipo (puede ser más de uno).
   const supabase = await createClient();

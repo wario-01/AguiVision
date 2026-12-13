@@ -12,7 +12,7 @@ import { getMeasurements } from "@/lib/data-crecimiento";
 export default async function CrecimientoPage({ params }: { params: { teamSlug: string } }) {
   const team = await getTeamBySlug(params.teamSlug);
   if (!team) notFound();
-  if ((team.role !== "parent" && team.role !== "player") || !team.player_id) notFound();
+  if (!team.player_id) notFound();
 
   const players = await getPlayers(team.slug);
   const me = players.find((p) => p.id === team.player_id);

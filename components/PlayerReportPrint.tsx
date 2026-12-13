@@ -49,6 +49,7 @@ export default function PlayerReportPrint({
   teamAverages,
   breakdown,
   message,
+  screen = false,
 }: {
   teamName: string;
   playerName: string;
@@ -64,6 +65,7 @@ export default function PlayerReportPrint({
   teamAverages: Record<string, number>;
   breakdown: FormativeBreakdown | null;
   message: CoachMessage | null;
+  screen?: boolean; // true = se ve en pantalla (página "informe"); false = solo al imprimir
 }) {
   const hoy = new Date().toLocaleDateString("es-MX", {
     timeZone: CLUB_TZ,
@@ -83,7 +85,7 @@ export default function PlayerReportPrint({
   const td = "px-2 py-1.5 border-b border-[#d9d2be] text-[12px]";
 
   return (
-    <div className="print-only report text-[#1a1a1a] bg-white font-body">
+    <div className={`${screen ? "" : "print-only"} report text-[#1a1a1a] bg-white font-body`}>
       {/* Membrete */}
       <div className="flex items-center justify-between border-b-[3px] border-[#B8963A] pb-3 mb-1">
         <div className="flex items-center gap-4">

@@ -151,6 +151,7 @@ export async function DELETE(req: Request) {
     .select("role")
     .eq("team_id", liveStream.team_id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
 
   if (!membership || (membership.role !== "coach" && membership.role !== "assistant")) {

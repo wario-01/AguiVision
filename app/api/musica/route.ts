@@ -31,6 +31,7 @@ async function context(teamSlug: unknown) {
     .select("role")
     .eq("team_id", team.id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!me || (me.role !== "coach" && me.role !== "assistant")) {
     return { error: "Solo el cuerpo técnico puede manejar la música", status: 403 } as const;

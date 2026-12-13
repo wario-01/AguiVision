@@ -30,14 +30,17 @@ async function context(teamSlug: unknown) {
   if (typeof teamSlug !== "string") return { error: "Falta el equipo", status: 400 } as const;
   const { data: team } = await supabase.from("teams").select("id, slug").eq("slug", teamSlug).single();
   if (!team) return { error: "Equipo no encontrado", status: 404 } as const;
-  const { data: me } = await supabase
+  // Una persona puede tener más de una membresía en el mismo equipo (por ejemplo colaborador y
+  // además madre/padre de un jugador): se revisan todas y vale la de mayor permiso.
+  const { data: mine } = await supabase
     .from("team_members")
     .select("role, photo_access")
     .eq("team_id", team.id)
-    .eq("profile_id", userData.user.id)
-    .maybeSingle();
-  const role = me?.role as string | undefined;
-  if (!role || !(["coach", "assistant", "collaborator"].includes(role) || me?.photo_access === true)) {
+    .eq("profile_id", userData.user.id);
+  const rows = (mine ?? []) as { role: string; photo_access: boolean | null }[];
+  const staffRow = rows.find((r) => ["coach", "assistant", "collaborator"].includes(r.role));
+  const role = staffRow?.role ?? rows.find((r) => r.photo_access === true)?.role;
+  if (!role) {
     return { error: "No tenés permiso para las fotos de este equipo", status: 403 } as const;
   }
   return { supabase, user: userData.user, team, role } as const;

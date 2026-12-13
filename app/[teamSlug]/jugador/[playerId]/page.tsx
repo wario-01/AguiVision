@@ -133,6 +133,12 @@ export default async function PerfilJugadorPage({
               </Link>
             )}
             <PrintButton />
+            <a
+              href={`/${team.slug}/jugador/${player.id}/informe`}
+              className="text-xs font-bold text-gold hover:underline"
+            >
+              Ver informe
+            </a>
           </div>
         </div>
 

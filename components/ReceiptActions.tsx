@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import PrintButton from "@/components/PrintButton";
 
 export default function ReceiptActions({ id, canVoid, voided }: { id: string; canVoid: boolean; voided: boolean }) {
   const router = useRouter();
@@ -26,9 +27,7 @@ export default function ReceiptActions({ id, canVoid, voided }: { id: string; ca
 
   return (
     <div className="no-print flex flex-wrap items-center gap-3 mb-5">
-      <button onClick={() => window.print()} className="bg-gold text-bg rounded-lg px-5 py-2.5 text-sm font-extrabold">
-        Descargar PDF
-      </button>
+      <PrintButton />
       {canVoid && !voided && (
         <button onClick={voidIt} disabled={busy} className="text-xs font-bold rounded-full px-3.5 py-2 border border-red text-red disabled:opacity-60">
           Anular recibo

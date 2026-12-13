@@ -5,6 +5,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import LineupSheet, { SheetPlayer } from "@/components/LineupSheet";
+import PrintButton from "@/components/PrintButton";
 import { FORMATION_GROUPS, formationSlots, shortName, gameCode, cleanSubs, fieldAfter, subChain, PlannedSub } from "@/lib/lineup";
 
 type P = SheetPlayer & { position?: string | null };
@@ -511,13 +512,7 @@ export default function LineupWorkspace({
               >
                 {busy ? "Guardando..." : "Guardar alineación"}
               </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="bg-bg border border-border rounded-lg px-5 py-2.5 text-sm font-bold"
-              >
-                Imprimir hoja
-              </button>
+              <PrintButton label="Imprimir hoja" className="bg-bg border border-border rounded-lg px-5 py-2.5 text-sm font-bold" />
               {dirty && <span className="text-xs text-goldText font-bold">Cambios sin guardar</span>}
               {msg && <span className={`text-xs font-bold ${msg.ok ? "text-ok" : "text-red"}`}>{msg.text}</span>}
             </div>

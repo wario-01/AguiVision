@@ -60,6 +60,7 @@ export async function POST(req: Request) {
     .select("role")
     .eq("team_id", team.id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!membership || (membership.role !== "coach" && membership.role !== "assistant")) {
     return NextResponse.json({ error: "No tenés permiso para agregar eventos a este equipo" }, { status: 403 });
@@ -286,6 +287,7 @@ export async function PATCH(req: Request) {
     .select("role")
     .eq("team_id", event.team_id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!membership || (membership.role !== "coach" && membership.role !== "assistant")) {
     return NextResponse.json({ error: "No tenés permiso para editar este evento" }, { status: 403 });

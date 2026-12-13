@@ -26,6 +26,7 @@ async function context(highlightId: unknown) {
     .select("role")
     .eq("team_id", m.team_id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!me || (me.role !== "coach" && me.role !== "assistant")) {
     return { error: "Solo el cuerpo técnico puede grabar la voz de un highlight", status: 403 } as const;

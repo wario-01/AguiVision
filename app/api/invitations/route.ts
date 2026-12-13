@@ -98,6 +98,7 @@ export async function POST(req: Request) {
     .select("role")
     .eq("team_id", team.id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!me || (me.role !== "coach" && me.role !== "assistant")) {
     return NextResponse.json({ error: "No tenés permiso para invitar a este equipo" }, { status: 403 });

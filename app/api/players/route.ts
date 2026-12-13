@@ -19,6 +19,7 @@ async function requireStaff(teamId: string) {
     .select("role")
     .eq("team_id", teamId)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!membership || (membership.role !== "coach" && membership.role !== "assistant")) {
     return { error: NextResponse.json({ error: "No tenés permiso en este equipo" }, { status: 403 }) };

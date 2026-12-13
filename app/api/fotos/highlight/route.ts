@@ -38,6 +38,7 @@ export async function POST(req: Request) {
     .select("role")
     .eq("team_id", team.id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!me || (me.role !== "coach" && me.role !== "assistant")) {
     return NextResponse.json({ error: "Solo el cuerpo técnico puede marcar highlights" }, { status: 403 });

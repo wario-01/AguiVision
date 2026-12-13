@@ -6,6 +6,7 @@ import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import MatchPlayer from "@/components/MatchPlayer";
 import ShareStream from "@/components/ShareStream";
 import AutoRefresh from "@/components/AutoRefresh";
+import LiveViewers from "@/components/LiveViewers";
 
 // Esta pantalla es pública (ver middleware.ts) — cualquiera con el link
 // puede mirar sin cuenta. Por eso todo acá usa las versiones "públicas" de
@@ -73,6 +74,11 @@ export default async function WatchStreamPage({ params }: { params: { streamId: 
           <div className="text-xs font-bold text-gold uppercase tracking-wide mb-1">{stream.team_name}</div>
           <div className="font-display text-xl font-bold">{stream.title}</div>
           <div className="text-sm text-muted">{views} {views === 1 ? "visita" : "visitas"}</div>
+          {stream.playback_id && (
+            <div className="mt-2">
+              <LiveViewers streamId={stream.id} />
+            </div>
+          )}
         </div>
         <ShareStream title={stream.title} />
       </div>

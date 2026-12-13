@@ -40,6 +40,7 @@ export async function DELETE(req: Request) {
     .select("role")
     .eq("team_id", target.team_id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (me?.role === "assistant" && (target.role === "coach" || target.role === "assistant")) {
     return NextResponse.json({ error: "Solo el entrenador puede quitar entrenadores o asistentes" }, { status: 403 });
@@ -94,6 +95,7 @@ export async function PATCH(req: Request) {
     .select("role")
     .eq("team_id", target.team_id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!me || (me.role !== "coach" && me.role !== "assistant")) {
     return NextResponse.json({ error: "No tenés permiso para cambiar esto" }, { status: 403 });

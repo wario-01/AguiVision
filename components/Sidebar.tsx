@@ -121,7 +121,7 @@ export default async function Sidebar({
     { key: "asistencia" as const, href: `/${currentTeamSlug}/asistencia`, label: "Asistencia", icon: NAV_ICONS.asistencia },
     { key: "crecimiento" as const, href: `/${currentTeamSlug}/crecimiento`, label: "Crecimiento", icon: NAV_ICONS.crecimiento },
   ];
-  const isFamily = (currentTeam?.role === "parent" || currentTeam?.role === "player") && !!currentTeam?.player_id;
+  const isFamily = !!currentTeam?.player_id; // incluye a quien además de otro rol tiene un hijo vinculado
 
   // Las evaluaciones son datos de menores: solo entrenador/asistente.
   // Crecimiento (IMC): lo ve la familia/jugador vinculado (el cuerpo técnico lo ve en el perfil del jugador).

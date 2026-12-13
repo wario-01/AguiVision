@@ -20,6 +20,7 @@ export async function coachContext(highlightId: unknown) {
     .select("role")
     .eq("team_id", match.team_id)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!me || (me.role !== "coach" && me.role !== "assistant")) {
     return { error: "Solo el cuerpo técnico puede hacer esto", status: 403 } as const;

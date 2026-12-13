@@ -29,6 +29,7 @@ export async function PATCH(req: Request) {
     .select("role")
     .eq("team_id", teamId)
     .eq("profile_id", userData.user.id)
+    .order("role", { ascending: true }).limit(1)
     .maybeSingle();
   if (!me || (me.role !== "coach" && me.role !== "assistant")) {
     return NextResponse.json({ error: "Solo el cuerpo técnico puede cambiar la música" }, { status: 403 });

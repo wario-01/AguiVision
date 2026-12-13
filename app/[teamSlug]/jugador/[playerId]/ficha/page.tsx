@@ -18,7 +18,7 @@ export default async function FichaPage({ params }: { params: { teamSlug: string
   const isStaff = team.role === "coach" || team.role === "assistant";
   if (!isStaff) {
     // Familia: solo los hijos vinculados a su cuenta.
-    if ((team.role !== "parent" && team.role !== "player") || !team.player_id) notFound();
+    if (!team.player_id) notFound();
     const supabase = await createClient();
     const { data: userData } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
     if (!supabase || !userData.user) notFound();
